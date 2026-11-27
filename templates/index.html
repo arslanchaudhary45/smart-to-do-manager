@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="stats">
+  <div class="stat"><div class="label">Total tasks</div><div class="value">{{ stats.total }}</div></div>
+  <div class="stat"><div class="label">Pending</div><div class="value">{{ stats.pending }}</div></div>
+  <div class="stat"><div class="label">Completed</div><div class="value green">{{ stats.done }}</div></div>
+  <div class="stat"><div class="label">Overdue</div><div class="value {{ 'red' if stats.overdue else '' }}">{{ stats.overdue }}</div></div>
+</div>
+
+<div class="card">
+  <h2>Add a task</h2>
+  <form method="post" action="{{ url_for('add') }}">
+    <div class="form-row">
+      <div class="field">
+        <label for="title">Task</label>
+        <input type="text" id="title" name="title" placeholder="e.g. Buy groceries" required>
+      </div>
+      <div class="field">
+        <label for="priority">Priority</label>
+        <select id="priority" name="priority">
+          {% for p in priorities %}
+          <option value="{{ p }}" {{ 'selected' if p == 'medium' else '' }}>{{ p }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="due">Due date</label>
+        <input type="date" id="due" name="due">
+      </div>
+      <div class="field">
+        <label for="reminder">Reminder date</label>
+        <input type="date" id="reminder" name="reminder">
+      </div>
+    </div>
+    <button class="btn" type="submit">Add task</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Tasks</h2>
+  <div class="btn-row" style="margin-bottom: 12px;">
+    <a class="btn {{ 'secondary' if status != 'all' else '' }}" href="{{ url_for('index', status='all', sort=sort) }}">All</a>
+    <a class="btn {{ 'secondary' if status != 'pending' else '' }}" href="{{ url_for('index', status='pending', sort=sort) }}">Pending</a>
+    <a class="btn {{ 'secondary' if status != 'done' else '' }}" href="{{ url_for('index', status='done', sort=sort) }}">Completed</a>
+    <span style="flex: 1;"></span>
+    <a class="btn secondary" href="{{ url_for('index', status=status, sort='due') }}">Sort by due date</a>
+    <a class="btn secondary" href="{{ url_for('index', status=status, sort='priority') }}">Sort by priority</a>
+  </div>
+  {% if tasks %}
+  <table>
+    <thead>
+      <tr><th>Task</th><th>Priority</th><th>Due</th><th>Reminder</th><th>Status</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+      {% for t in tasks %}
+      <tr class="{{ 'done' if t.done else '' }}">
+        <td><strong>{{ t.title }}</strong><br><span class="help">#{{ t.id }} &middot; created {{ t.created }}{% if t.completed_at %} &middot; completed {{ t.completed_at }}{% endif %}</span></td>
+        <td><span class="badge {{ t.priority_badge }}">{{ t.priority }}</span></td>
+        <td>{{ t.due or '&ndash;' }}</td>
+        <td>{{ t.reminder or '&ndash;' }}</td>
+        <td><span class="badge {{ t.status_badge }}">{{ t.status_label }}</span></td>
+        <td>
+          <div class="btn-row">
+            {% if not t.done %}
+            <form class="inline" method="post" action="{{ url_for('complete', task_id=t.id) }}">
+              <button class="btn small" type="submit">Complete</button>
+            </form>
+            {% endif %}
+            <a class="btn small secondary" href="{{ url_for('edit_form', task_id=t.id) }}">Edit</a>
+            <form class="inline" method="post" action="{{ url_for('delete', task_id=t.id) }}">
+              <button class="btn small danger" type="submit" data-confirm="Delete task '{{ t.title }}'?">Delete</button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">No tasks found. Add your first task above.</p>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}Edit task #{{ task.id }} — {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h2>Edit task #{{ task.id }}</h2>
+  <form method="post" action="{{ url_for('edit', task_id=task.id) }}">
+    <div class="form-row">
+      <div class="field">
+        <label for="title">Task</label>
+        <input type="text" id="title" name="title" value="{{ task.title }}" required>
+      </div>
+      <div class="field">
+        <label for="priority">Priority</label>
+        <select id="priority" name="priority">
+          {% for p in priorities %}
+          <option value="{{ p }}" {{ 'selected' if p == task.priority else '' }}>{{ p }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="due">Due date</label>
+        <input type="date" id="due" name="due" value="{{ task.due or '' }}">
+        <div class="help">Leave empty to remove the due date.</div>
+      </div>
+      <div class="field">
+        <label for="reminder">Reminder date</label>
+        <input type="date" id="reminder" name="reminder" value="{{ task.reminder or '' }}">
+        <div class="help">Leave empty to remove the reminder.</div>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn" type="submit">Save changes</button>
+      <a class="btn secondary" href="{{ url_for('index') }}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
